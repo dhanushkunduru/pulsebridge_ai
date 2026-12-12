@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 export default function SpatialCanvas3D(){
   const ref=useRef(null);
   const [auraVisible,setAuraVisible]=useState(false);
+  const [interactive,setInteractive]=useState(false);
   const pointerX=useMotionValue(-600),pointerY=useMotionValue(-600);
   const x=useSpring(pointerX,{stiffness:115,damping:24,mass:.35});
   const y=useSpring(pointerY,{stiffness:115,damping:24,mass:.35});
@@ -15,10 +16,13 @@ export default function SpatialCanvas3D(){
       if(e.pointerType==='touch')return;
       targetX=(e.clientX/innerWidth-.5)*2;targetY=(e.clientY/innerHeight-.5)*2;
       pointerX.set(e.clientX);pointerY.set(e.clientY);setAuraVisible(true);
+      document.querySelector('.editorial-app')?.style.setProperty('--pointer-depth-x',`${targetX*3}px`);
+      document.querySelector('.editorial-app')?.style.setProperty('--pointer-depth-y',`${targetY*2}px`);
       const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.glass,.handoff-card,.dept-card,.matrix-cell,.button');
+      setInteractive(Boolean(target));
       if(target){const r=target.getBoundingClientRect();target.style.setProperty('--spot-x',`${((e.clientX-r.left)/r.width)*100}%`);target.style.setProperty('--spot-y',`${((e.clientY-r.top)/r.height)*100}%`)}
     };
-    const onScroll=()=>{scroll=window.scrollY};
+    const onScroll=()=>{scroll=window.scrollY;document.querySelector('.editorial-app')?.style.setProperty('--scroll-depth',`${-Math.min(scroll*.012,15)}px`)};
     const draw=()=>{
       px+=(targetX-px)*.075;py+=(targetY-py)*.075;t+=.008;
       ctx.clearRect(0,0,innerWidth,innerHeight);
@@ -29,9 +33,9 @@ export default function SpatialCanvas3D(){
       for(let i=0;i<22;i++){const xx=(i*193+t*5+px*18+innerWidth)%innerWidth,yy=(i*97+t*2+py*14-scroll*.025+innerHeight)%innerHeight;ctx.fillStyle=i%4===0?'rgba(230,57,70,.35)':'rgba(138,147,166,.24)';ctx.beginPath();ctx.arc(xx,yy,i%5===0?1.8:1,0,Math.PI*2);ctx.fill()}
       raf=requestAnimationFrame(draw)
     };
-    const leave=()=>setAuraVisible(false);
+    const leave=()=>{setAuraVisible(false);setInteractive(false)};
     resize();raf=requestAnimationFrame(draw);addEventListener('resize',resize);addEventListener('pointermove',move,{passive:true});addEventListener('pointerleave',leave);addEventListener('scroll',onScroll,{passive:true});
     return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',move);removeEventListener('pointerleave',leave);removeEventListener('scroll',onScroll)}
   },[pointerX,pointerY]);
-  return <><canvas ref={ref} className="fixed inset-0 pointer-events-none z-0" aria-hidden="true"/><motion.div className={`cursor-aura ${auraVisible?'visible':''}`} style={{x,y}} aria-hidden="true"/></>
+  return <><canvas ref={ref} className="fixed inset-0 pointer-events-none z-0" aria-hidden="true"/><motion.div className={`cursor-aura ${auraVisible?'visible':''}`} style={{x,y}} aria-hidden="true"/><motion.div className="cursor-ring" animate={{width:interactive?42:22,height:interactive?42:22,opacity:auraVisible?.9:0,borderColor:interactive?'var(--signal-red)':'var(--ink-secondary)'}} transition={{type:'spring',stiffness:220,damping:24}} style={{x,y}} aria-hidden="true"/></>
 }

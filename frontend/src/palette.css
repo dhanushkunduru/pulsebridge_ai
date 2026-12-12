@@ -1,16 +1,16 @@
 /* Charcoal, Moonlight & Signal polarity tokens. */
 .app-shell[data-theme="light"] {
-  --canvas: #ECEEF2;
-  --surface: #F5F6F8;
-  --surface-raised: #E2E5EC;
-  --line-strong: #CBD0DB;
-  --line: #D7DBE3;
-  --ink: #1C1F26;
-  --ink-secondary: #2A2F3A;
+  --canvas: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-raised: #ECEEF2;
+  --line-strong: #D4D8E0;
+  --line: #E0E3E8;
+  --ink: #14161A;
+  --ink-secondary: #262A33;
   --muted: #525A6B;
-  --signal-red: #E63946;
-  --signal-hot: #FF2A3C;
-  --signal-soft: #FCE8EA;
+  --signal-red: #E11D2A;
+  --signal-hot: #D90429;
+  --signal-soft: #FCE7E9;
   --signal-ink: #FFFFFF;
   --warning: #985A18;
   --warning-soft: #FFF1DF;
@@ -20,17 +20,17 @@
   color-scheme: light;
 }
 .app-shell[data-theme="dark"] {
-  --canvas: #0E1015;
-  --surface: #161922;
-  --surface-raised: #1F2430;
-  --line-strong: #2C3344;
-  --line: #252B39;
-  --ink: #F1F3F8;
-  --ink-secondary: #C5CBD8;
-  --muted: #8A93A6;
-  --signal-red: #FF3B4E;
-  --signal-hot: #E63946;
-  --signal-soft: #351B23;
+  --canvas: #090A0D;
+  --surface: #12141A;
+  --surface-raised: #1A1D25;
+  --line-strong: #262B36;
+  --line: #20242D;
+  --ink: #F5F7FA;
+  --ink-secondary: #B8C0CE;
+  --muted: #8D96A6;
+  --signal-red: #FF2A3B;
+  --signal-hot: #E11D2A;
+  --signal-soft: #35181E;
   --signal-ink: #FFFFFF;
   --warning: #FFB46B;
   --warning-soft: #30251D;

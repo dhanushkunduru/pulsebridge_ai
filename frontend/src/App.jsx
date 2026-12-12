@@ -13,7 +13,7 @@ import NewHandoffModal from './components/NewHandoffModal';
 
 export default function App(){
  const [items,setItems]=useState([]),[summary,setSummary]=useState(null),[health,setHealth]=useState(null),[view,setView]=useState('dashboard'),[selectedId,setSelectedId]=useState(null),[filters,setFilters]=useState({search:'',department:'',status:'',urgency:''}),[modal,setModal]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[toast,setToast]=useState(''),[embedUrl,setEmbedUrl]=useState(''),[embedOpen,setEmbedOpen]=useState(false);
- const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('pulsebridge-theme')==='light'?'light':'dark'}catch{return 'dark'}});
+ const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('pulsebridge-theme')==='dark'?'dark':'light'}catch{return 'light'}});
  useEffect(()=>{try{localStorage.setItem('pulsebridge-theme',theme)}catch{}},[theme]);
  const selected=items.find(x=>x.id===selectedId)||items[0];
  const refresh=useCallback(async()=>{try{const [h,s,list]=await Promise.all([api.health(),api.summary(),api.list(filters)]);setHealth(h);setSummary(s);setItems(list);setSelectedId(id=>list.some(x=>x.id===id)?id:(list[0]?.id??null));setError('')}catch(e){setError(`${e.message}. Start the FastAPI server on port 8000.`)}},[filters]);

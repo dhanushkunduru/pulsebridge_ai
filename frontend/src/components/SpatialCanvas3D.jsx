@@ -1,6 +1,37 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+
 export default function SpatialCanvas3D(){
- const ref=useRef(null);
- useEffect(()=>{const canvas=ref.current,ctx=canvas.getContext('2d');let w,h,mx=0,my=0,t=0,raf;const resize=()=>{w=canvas.width=innerWidth*devicePixelRatio;h=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};const move=e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2};const draw=()=>{t+=.008;ctx.clearRect(0,0,innerWidth,innerHeight);ctx.strokeStyle='rgba(0,255,204,.035)';ctx.lineWidth=1;for(let x=(mx*-12)%64;x<innerWidth;x+=64){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,innerHeight);ctx.stroke()}for(let y=(my*-12)%64;y<innerHeight;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(innerWidth,y);ctx.stroke()}for(let i=0;i<24;i++){const x=(i*193+t*8+mx*10)%innerWidth,y=(i*97+t*3+my*8)%innerHeight;ctx.fillStyle=i%3?'rgba(0,255,204,.22)':'rgba(147,255,51,.35)';ctx.beginPath();ctx.arc(x,y,i%4===0?1.8:1,0,Math.PI*2);ctx.fill()}raf=requestAnimationFrame(draw)};resize();raf=requestAnimationFrame(draw);addEventListener('resize',resize);addEventListener('pointermove',move);return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',move)}},[]);
- return <canvas ref={ref} className="fixed inset-0 pointer-events-none z-0" aria-hidden="true"/>;
+  const ref=useRef(null);
+  const [auraVisible,setAuraVisible]=useState(false);
+  const pointerX=useMotionValue(-600),pointerY=useMotionValue(-600);
+  const x=useSpring(pointerX,{stiffness:115,damping:24,mass:.35});
+  const y=useSpring(pointerY,{stiffness:115,damping:24,mass:.35});
+  useEffect(()=>{
+    const canvas=ref.current,ctx=canvas.getContext('2d');
+    let w=0,h=0,targetX=0,targetY=0,px=0,py=0,scroll=0,t=0,raf;
+    const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);w=canvas.width=innerWidth*dpr;h=canvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+    const move=e=>{
+      if(e.pointerType==='touch')return;
+      targetX=(e.clientX/innerWidth-.5)*2;targetY=(e.clientY/innerHeight-.5)*2;
+      pointerX.set(e.clientX);pointerY.set(e.clientY);setAuraVisible(true);
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.glass,.handoff-card,.dept-card,.matrix-cell,.button');
+      if(target){const r=target.getBoundingClientRect();target.style.setProperty('--spot-x',`${((e.clientX-r.left)/r.width)*100}%`);target.style.setProperty('--spot-y',`${((e.clientY-r.top)/r.height)*100}%`)}
+    };
+    const onScroll=()=>{scroll=window.scrollY};
+    const draw=()=>{
+      px+=(targetX-px)*.075;py+=(targetY-py)*.075;t+=.008;
+      ctx.clearRect(0,0,innerWidth,innerHeight);
+      const parallaxX=px*8,parallaxY=py*8+(scroll%64)*.035;
+      ctx.strokeStyle=document.querySelector('.app-shell')?.dataset.theme==='light'?'rgba(82,90,107,.07)':'rgba(138,147,166,.075)';ctx.lineWidth=1;
+      for(let gx=(parallaxX*-1)%64;gx<innerWidth;gx+=64){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,innerHeight);ctx.stroke()}
+      for(let gy=(parallaxY*-1)%64;gy<innerHeight;gy+=64){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(innerWidth,gy);ctx.stroke()}
+      for(let i=0;i<22;i++){const xx=(i*193+t*5+px*18+innerWidth)%innerWidth,yy=(i*97+t*2+py*14-scroll*.025+innerHeight)%innerHeight;ctx.fillStyle=i%4===0?'rgba(230,57,70,.35)':'rgba(138,147,166,.24)';ctx.beginPath();ctx.arc(xx,yy,i%5===0?1.8:1,0,Math.PI*2);ctx.fill()}
+      raf=requestAnimationFrame(draw)
+    };
+    const leave=()=>setAuraVisible(false);
+    resize();raf=requestAnimationFrame(draw);addEventListener('resize',resize);addEventListener('pointermove',move,{passive:true});addEventListener('pointerleave',leave);addEventListener('scroll',onScroll,{passive:true});
+    return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',move);removeEventListener('pointerleave',leave);removeEventListener('scroll',onScroll)}
+  },[pointerX,pointerY]);
+  return <><canvas ref={ref} className="fixed inset-0 pointer-events-none z-0" aria-hidden="true"/><motion.div className={`cursor-aura ${auraVisible?'visible':''}`} style={{x,y}} aria-hidden="true"/></>
 }

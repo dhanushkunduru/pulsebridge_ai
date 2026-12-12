@@ -38,17 +38,17 @@ cd frontend
 npm run build
 ```
 
-## Deploy with GitHub, Render, and Vercel
+## Deploy with GitHub and Render
 
-The repository includes a Render Blueprint at `render.yaml` and Vercel SPA configuration at `frontend/vercel.json`.
+The repository includes a Render Blueprint at `render.yaml` that deploys the FastAPI backend and React frontend from the same GitHub repository. The frontend's API URL and the backend's allowed CORS origin are linked automatically by the Blueprint.
 
 1. Push this workspace to a GitHub repository.
-2. In Render, create a Blueprint from that repository and apply `render.yaml`. The backend uses a persistent disk mounted at `/var/data` so SQLite data survives service restarts and deploys. The `starter` web service and persistent disk require a Render plan with disk support.
-3. Copy the deployed Render service URL. In the Render service environment, set `CORS_ORIGINS` to that app's Vercel URL (for example `https://pulsebridge-ai.vercel.app`) plus any local origin needed for development. Set `LLM_API_KEY` only if you want optional LLM summary refinement.
-4. Import the same GitHub repository in Vercel and set the project Root Directory to `frontend`. The build command is `npm run build` and the output directory is `dist`.
-5. Add `VITE_API_URL` in Vercel with the Render API URL ending in `/api/v1`, then redeploy the frontend.
+2. In Render, create a Blueprint from that repository and apply `render.yaml`.
+3. Open the deployed `pulsebridge-ui` static site URL. The backend health endpoint is available at `/api/v1/health` on the `pulsebridge-api` service.
 
-The Vercel site and Render API are deployed separately. Configure their real URLs in the environment variables after each service is created; do not commit credentials or `.env` files.
+Both services use Render's free tier. Free web services sleep after 15 minutes without traffic and can take about a minute to wake. Their filesystems are ephemeral, so SQLite data can be lost when the backend sleeps, restarts, or redeploys. This setup is for demos and evaluation, not durable production data. For persistence, use a paid backend plan with a persistent disk or move the database to a managed PostgreSQL service.
+
+The deterministic analyzer works without secrets. To enable optional LLM summary refinement, add `LLM_API_KEY` to the backend service's Render environment; do not commit credentials or `.env` files.
 
 ## API
 

@@ -1,0 +1,648 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseBridge AI — Blocker Matrix &amp; Spatial Heatmaps</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#05080C',
+        'neon-lime': '#93FF33',
+        'bioluminescent-cyan': '#00FFCC',
+        'neon-coral': '#FF3366',
+        'amber-gold': '#FFB800',
+        'primary': '#93FF33',
+        'on-primary': '#0C2000',
+        'primary-container': '#193800',
+        'on-primary-container': '#D0FFA6',
+        'secondary': '#00FFCC',
+        'on-secondary': '#002118',
+        'secondary-container': '#00382B',
+        'on-secondary-container': '#BAFFE5',
+        'tertiary': '#FF3366',
+        'on-tertiary': '#05080C',
+        'warning': '#FFB800',
+        'on-warning': '#271900',
+        'warning-container': '#412D00',
+        'on-warning-container': '#FFDEA8',
+        'error': '#FF3366',
+        'on-error': '#05080C',
+        'error-container': '#400011',
+        'on-error-container': '#FFD9DC',
+        'surface': '#05080C',
+        'on-surface': '#EEF1F7',
+        'surface-container-low': '#0B1017',
+        'surface-container': '#111722',
+        'surface-container-high': '#18202E',
+        'on-surface-variant': '#A8ABB1',
+        'outline': '#43474C',
+        'outline-variant': '#2D3136',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Geist Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'tilt-follow': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'tilt-follow': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'tilt-follow': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: #05080C;
+      color: #EEF1F7;
+      overflow-x: hidden;
+    }
+
+    .spatial-glass {
+      background: rgba(11, 16, 23, 0.62);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .spatial-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(147, 255, 51, 0.42), rgba(0, 255, 204, 0.22) 45%, rgba(255, 255, 255, 0.08) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .neon-cta-glass {
+      background: linear-gradient(135deg, rgba(147, 255, 51, 0.92), rgba(0, 255, 204, 0.88));
+      box-shadow: 0 0 24px rgba(147, 255, 51, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .neon-cta-glass:hover {
+      box-shadow: 0 0 34px rgba(147, 255, 51, 0.52), 0 0 16px rgba(0, 255, 204, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0.4; }
+    }
+
+    @keyframes sparkle-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .logo-pulse {
+      animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .sparkle-hover:hover .sparkle-icon {
+      animation: sparkle-spin 0.9s ease-in-out;
+    }
+
+    /* Spatial Heatmap Cell Glows */
+    .heat-critical {
+      background: radial-gradient(circle at center, rgba(255, 51, 102, 0.36), rgba(64, 0, 17, 0.65) 75%);
+      border-color: rgba(255, 51, 102, 0.65);
+      box-shadow: inset 0 0 18px rgba(255, 51, 102, 0.28);
+    }
+
+    .heat-high {
+      background: radial-gradient(circle at center, rgba(255, 184, 0, 0.32), rgba(65, 45, 0, 0.6) 75%);
+      border-color: rgba(255, 184, 0, 0.6);
+      box-shadow: inset 0 0 16px rgba(255, 184, 0, 0.22);
+    }
+
+    .heat-moderate {
+      background: radial-gradient(circle at center, rgba(0, 255, 204, 0.22), rgba(0, 56, 43, 0.5) 75%);
+      border-color: rgba(0, 255, 204, 0.45);
+    }
+
+    .heat-clear {
+      background: radial-gradient(circle at center, rgba(147, 255, 51, 0.14), rgba(11, 16, 23, 0.72) 80%);
+      border-color: rgba(45, 49, 54, 0.85);
+    }
+
+    .heat-self {
+      background: rgba(5, 8, 12, 0.55);
+      border-color: rgba(45, 49, 54, 0.45);
+    }
+
+    .matrix-cell-selected {
+      outline: 2px solid #93FF33;
+      outline-offset: 2px;
+      box-shadow: 0 0 22px rgba(147, 255, 51, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] relative selection:bg-primary selection:text-on-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Kinetic 3D Spatial Glass Background Canvas -->
+  <canvas id="spatial-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <!-- Main Spatial Viewport Shell -->
+  <div class="relative z-10 min-h-[1024px] max-w-[1520px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Floating Glass Navigation Bar (Identical Shell) -->
+    <header class="spatial-glass rounded-xl px-gutter-md lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md sticky top-gutter-md z-30">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="relative w-9 h-9 rounded-md bg-surface-container-high border border-primary/50 flex items-center justify-center">
+          <span class="absolute inset-0 rounded-md border border-primary/60 logo-pulse" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tracking-tight">PulseBridge AI</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase">Spatial Blocker Router</span>
+        </div>
+      </div>
+
+      <nav aria-label="Primary sections" class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low/90 border border-outline-variant overflow-x-auto max-w-full">
+        <a href="../pulsebridge-dashboard/PulseBridgeDashboard.html" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Dashboard</span>
+        </a>
+        <a href="../pulsebridge-dashboard/PulseBridgeDashboard.html" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Handoff Feed</span>
+        </a>
+        <button type="button" aria-pressed="true" class="nav-pill px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Blocker Matrix</span>
+        </button>
+        <button type="button" data-nav-placeholder="analytics" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Analytics</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-load-demo" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="sparkle-hover inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container-high/80 border border-secondary/40 text-secondary transition-colors duration-state-change hover:bg-secondary/10 hover:border-secondary whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] sparkle-icon" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Load Demo Data</span>
+        </button>
+
+        <button id="btn-new-handoff" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="neon-cta-glass inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md text-on-primary transition-transform duration-state-change hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">+ New Handoff</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Blocker Matrix Header & Filter Controls -->
+    <section class="spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-error text-[22px]" aria-hidden="true">grid_on</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">Cross-Department Blocker Matrix</h1>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Click any Source → Target corridor to inspect friction density, SLA delay heatmaps, and AI-detected blockers.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+          <button type="button" data-heatmap-mode="intensity" class="mode-btn px-gutter-md py-gutter-xs rounded-full bg-secondary text-on-secondary transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Blocker Density</span>
+          </button>
+          <button type="button" data-heatmap-mode="sla" class="mode-btn px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">SLA Delay (hrs)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Spatial Matrix & 3D Heatmap Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left 7 Cols: 5x5 Spatial Heatmap Matrix -->
+      <section aria-label="5 by 5 Department Blocker Matrix" class="lg:col-span-7 spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Corridor Friction Heatmap</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container border border-error/50">CRITICAL</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning/50">HIGH</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary/40">MODERATE</span>
+          </div>
+        </div>
+
+        <!-- 5x5 Matrix Grid (6 cols including row header) -->
+        <div class="overflow-x-auto">
+          <div class="min-w-[540px] grid grid-cols-6 gap-gutter-sm items-center">
+            <!-- Corner Header -->
+            <div class="p-gutter-xs text-left">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">FROM \ TO</span>
+            </div>
+            <div class="p-gutter-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">SALES</span></div>
+            <div class="p-gutter-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">ENG</span></div>
+            <div class="p-gutter-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">OPS</span></div>
+            <div class="p-gutter-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">FINANCE</span></div>
+            <div class="p-gutter-xs text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">HR</span></div>
+
+            <!-- Matrix rows rendered by JS -->
+            <div id="matrix-grid-rows" class="contents"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 5 Cols: 3D Spatial Heatmap Topology + Selected Corridor Blockers -->
+      <section aria-label="Spatial Heatmap Inspector" class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+        <!-- 3D Spatial Heatmap Terrain Canvas -->
+        <div class="spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">terrain</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">3D Spatial Heat Contours</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">DRAG TO ORBIT</span>
+          </div>
+          <div class="relative w-full h-52 rounded-lg bg-surface-container-low/80 border border-outline-variant overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="heatmap-3d-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-gutter-sm left-gutter-sm right-gutter-sm flex items-center justify-between pointer-events-none">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PEAK = CRITICAL BOTTLENECK</span>
+              <span id="terrain-peak-label" data-design-text-token="label-sm" class="font-label text-label-sm text-error">MAX: SALES → ENG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corridor Blocker Inspector -->
+        <div class="spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">SELECTED CORRIDOR</span>
+              <h3 id="corridor-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">SALES → ENGINEERING</h3>
+            </div>
+            <span id="corridor-delay" data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">AVG DELAY 6.4h</span>
+          </div>
+
+          <div id="corridor-blocker-list" class="flex flex-col gap-gutter-sm">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="pt-gutter-sm border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <button id="btn-escalate-corridor" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-error-container border border-error/50 text-on-error-container hover:border-error transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Escalate Corridor</span>
+            </button>
+            <button id="btn-autoroute-fix" type="button" class="neon-cta-glass inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md text-on-primary transition-transform duration-state-change hover:scale-[1.02]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Auto-Route Fix</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="spatial-toast" hidden class="fixed bottom-gutter-lg right-gutter-lg z-50 spatial-glass rounded-lg px-gutter-md py-gutter-sm flex items-center gap-gutter-sm border border-primary/60">
+    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="spatial-toast-text" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Action dispatched</span>
+  </div>
+
+  <script>
+    (function () {
+      const depts = ["SALES", "ENG", "OPS", "FINANCE", "HR"];
+      let heatmapMode = "intensity";
+      let selectedCell = { from: "SALES", to: "ENG" };
+
+      const matrixData = {
+        "SALES->ENG": { count: 5, delay: 6.4, level: "critical", blockers: [
+          { title: "Missing EU-Central CIDR Block", ticket: "PB-4092", severity: "CRITICAL", detail: "Solutions Engineer has not attached client IP allowlist for Terraform VPC." },
+          { title: "Custom SLA Clause Unparsed", ticket: "PB-4081", severity: "HIGH", detail: "Enterprise uptime addendum requires Engineering architecture sign-off." }
+        ]},
+        "SALES->OPS": { count: 2, delay: 3.1, level: "moderate", blockers: [
+          { title: "AWS Quota Increase Pending", ticket: "PB-4078", severity: "HIGH", detail: "Awaiting confirmation on p4d.24xlarge regional limit." }
+        ]},
+        "SALES->FINANCE": { count: 3, delay: 4.8, level: "high", blockers: [
+          { title: "Net-60 Payment Terms Exception", ticket: "PB-4090", severity: "HIGH", detail: "Deal Desk approval missing for non-standard invoicing schedule." }
+        ]},
+        "SALES->HR": { count: 0, delay: 0.4, level: "clear", blockers: [] },
+        "ENG->SALES": { count: 1, delay: 1.5, level: "clear", blockers: [
+          { title: "Security Questionnaire Clarification", ticket: "PB-4066", severity: "HIGH", detail: "SOC-2 bridge letter version mismatch." }
+        ]},
+        "ENG->OPS": { count: 4, delay: 5.2, level: "critical", blockers: [
+          { title: "Production KMS Key Rotation Lock", ticket: "PB-4092", severity: "CRITICAL", detail: "Ops Terraform runner lacks temporary IAM AssumeRole." }
+        ]},
+        "ENG->FINANCE": { count: 1, delay: 1.8, level: "clear", blockers: [] },
+        "ENG->HR": { count: 0, delay: 0.6, level: "clear", blockers: [] },
+        "OPS->SALES": { count: 1, delay: 1.2, level: "clear", blockers: [] },
+        "OPS->ENG": { count: 3, delay: 4.5, level: "high", blockers: [
+          { title: "Staging Webhook Latency Spike", ticket: "PB-4089", severity: "HIGH", detail: "Billing retry queue exceeding 400ms SLA." }
+        ]},
+        "OPS->FINANCE": { count: 2, delay: 2.9, level: "moderate", blockers: [
+          { title: "Holiday Compute Burst Budget", ticket: "PB-4078", severity: "HIGH", detail: "$38K temporary GPU cluster cap awaiting CFO sign-off." }
+        ]},
+        "OPS->HR": { count: 1, delay: 1.9, level: "clear", blockers: [] },
+        "FINANCE->SALES": { count: 2, delay: 2.4, level: "moderate", blockers: [] },
+        "FINANCE->ENG": { count: 4, delay: 5.9, level: "critical", blockers: [
+          { title: "Tax ID Mismatch (DE-VAT)", ticket: "PB-4089", severity: "CRITICAL", detail: "ERP entity differs from signed order form; blocks billing cutover." }
+        ]},
+        "FINANCE->OPS": { count: 2, delay: 3.0, level: "moderate", blockers: [] },
+        "FINANCE->HR": { count: 1, delay: 1.1, level: "clear", blockers: [] },
+        "HR->SALES": { count: 0, delay: 0.5, level: "clear", blockers: [] },
+        "HR->ENG": { count: 2, delay: 2.7, level: "moderate", blockers: [
+          { title: "Production Bastion SSH Key Approval", ticket: "PB-4085", severity: "HIGH", detail: "Staff Security pod onboarding requires VP Eng key signing." }
+        ]},
+        "HR->OPS": { count: 3, delay: 4.1, level: "high", blockers: [
+          { title: "MacBook Pro M4 Carrier Delay", ticket: "PB-4085", severity: "HIGH", detail: "Memphis hub stall; backup loaner flagged for SF depot." }
+        ]},
+        "HR->FINANCE": { count: 1, delay: 1.4, level: "clear", blockers: [] }
+      };
+
+      function showToast(msg) {
+        const toast = document.getElementById("spatial-toast");
+        document.getElementById("spatial-toast-text").textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { toast.hidden = true; }, 2600);
+      }
+
+      function renderMatrix() {
+        const container = document.getElementById("matrix-grid-rows");
+        container.innerHTML = "";
+
+        depts.forEach(fromDept => {
+          const rowLabel = document.createElement("div");
+          rowLabel.className = "p-gutter-xs";
+          rowLabel.innerHTML = `<span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">${fromDept}</span>`;
+          container.appendChild(rowLabel);
+
+          depts.forEach(toDept => {
+            if (fromDept === toDept) {
+              const selfCell = document.createElement("div");
+              selfCell.className = "heat-self h-20 rounded-md border flex items-center justify-center";
+              selfCell.innerHTML = `<span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">—</span>`;
+              container.appendChild(selfCell);
+              return;
+            }
+
+            const key = `${fromDept}->${toDept}`;
+            const data = matrixData[key] || { count: 0, delay: 0.5, level: "clear", blockers: [] };
+            const isSelected = selectedCell.from === fromDept && selectedCell.to === toDept;
+
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = `heat-${data.level} ${isSelected ? "matrix-cell-selected" : ""} h-20 rounded-md border p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs transition-transform duration-state-change hover:scale-[1.03] cursor-pointer`;
+
+            const mainVal = heatmapMode === "intensity" ? `${data.count}` : `${data.delay}h`;
+            const subLabel = heatmapMode === "intensity" ? (data.count === 1 ? "BLOCKER" : "BLOCKERS") : "AVG DELAY";
+
+            cell.innerHTML = `
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">${mainVal}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">${subLabel}</span>
+            `;
+
+            cell.addEventListener("click", () => {
+              selectedCell = { from: fromDept, to: toDept };
+              renderMatrix();
+              renderCorridorInspector();
+            });
+
+            container.appendChild(cell);
+          });
+        });
+      }
+
+      function renderCorridorInspector() {
+        const key = `${selectedCell.from}->${selectedCell.to}`;
+        const data = matrixData[key] || { count: 0, delay: 0.5, level: "clear", blockers: [] };
+        document.getElementById("corridor-title").textContent = `${selectedCell.from} -> ${selectedCell.to}`;
+        document.getElementById("corridor-delay").textContent = `AVG DELAY ${data.delay}h`;
+
+        const list = document.getElementById("corridor-blocker-list");
+        list.innerHTML = "";
+        if (data.blockers.length === 0) {
+          list.innerHTML = `
+            <div class="p-gutter-md rounded-lg bg-primary-container/25 border border-primary/40 flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Corridor is clear. No active bottlenecks detected.</span>
+            </div>
+          `;
+          return;
+        }
+
+        data.blockers.forEach(b => {
+          const isCrit = b.severity === "CRITICAL";
+          const card = document.createElement("div");
+          card.className = `p-gutter-md rounded-lg border flex flex-col gap-gutter-xs ${
+            isCrit
+              ? "bg-error-container/70 border-error/50 text-on-error-container"
+              : "bg-warning-container/70 border-warning/50 text-on-warning-container"
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">${b.title}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">${b.ticket}</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-balance opacity-90">${b.detail}</p>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          heatmapMode = btn.getAttribute("data-heatmap-mode");
+          document.querySelectorAll(".mode-btn").forEach(b => {
+            const act = b.getAttribute("data-heatmap-mode") === heatmapMode;
+            b.className = `mode-btn px-gutter-md py-gutter-xs rounded-full transition-colors duration-state-change ${
+              act ? "bg-secondary text-on-secondary" : "text-on-surface-variant hover:text-on-surface"
+            }`;
+          });
+          renderMatrix();
+        });
+      });
+
+      document.getElementById("btn-escalate-corridor").addEventListener("click", () => {
+        showToast(`Escalated ${selectedCell.from} -> ${selectedCell.to} corridor`);
+      });
+
+      document.getElementById("btn-autoroute-fix").addEventListener("click", () => {
+        showToast(`AI auto-routed unblockers for ${selectedCell.from} -> ${selectedCell.to}`);
+      });
+
+      document.getElementById("btn-load-demo").addEventListener("click", () => {
+        renderMatrix();
+        renderCorridorInspector();
+        showToast("Spatial heatmap telemetry refreshed");
+      });
+
+      renderMatrix();
+      renderCorridorInspector();
+
+      // --- Background 3D Canvas ---
+      const bgCanvas = document.getElementById("spatial-bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      let mx = 0, my = 0, t = 0;
+      window.addEventListener("mousemove", e => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 2;
+        my = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+      function resizeBg() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
+      window.addEventListener("resize", resizeBg);
+      resizeBg();
+
+      function drawBg() {
+        t += 0.008;
+        const w = bgCanvas.width, h = bgCanvas.height;
+        bgCtx.clearRect(0, 0, w, h);
+        bgCtx.strokeStyle = "rgba(0, 255, 204, 0.035)";
+        bgCtx.lineWidth = 1;
+        for (let gx = (mx * -10) % 64; gx < w; gx += 64) {
+          bgCtx.beginPath(); bgCtx.moveTo(gx, 0); bgCtx.lineTo(gx, h); bgCtx.stroke();
+        }
+        for (let gy = (my * -10) % 64; gy < h; gy += 64) {
+          bgCtx.beginPath(); bgCtx.moveTo(0, gy); bgCtx.lineTo(w, gy); bgCtx.stroke();
+        }
+        requestAnimationFrame(drawBg);
+      }
+      drawBg();
+
+      // --- 3D Spatial Heatmap Terrain Mesh ---
+      const hCanvas = document.getElementById("heatmap-3d-canvas");
+      const hCtx = hCanvas.getContext("2d");
+      let rotY = 0.55, rotX = 0.55, drag = false, lx = 0, ly = 0;
+
+      function resizeH() {
+        const r = hCanvas.parentElement.getBoundingClientRect();
+        hCanvas.width = r.width;
+        hCanvas.height = r.height;
+      }
+      window.addEventListener("resize", resizeH);
+      resizeH();
+
+      hCanvas.addEventListener("mousedown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("mouseup", () => { drag = false; });
+      window.addEventListener("mousemove", e => {
+        if (!drag) return;
+        rotY += (e.clientX - lx) * 0.008;
+        rotX = Math.max(0.2, Math.min(1.1, rotX + (e.clientY - ly) * 0.006));
+        lx = e.clientX; ly = e.clientY;
+      });
+
+      function proj(x, y, z, w, h) {
+        const cy = Math.cos(rotY), sy = Math.sin(rotY);
+        const cx = Math.cos(rotX), sx = Math.sin(rotX);
+        const x1 = x * cy - z * sy;
+        const z1 = z * cy + x * sy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = z1 * cx + y * sx;
+        const scale = 360 / (360 + z2 + 160);
+        return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale + 14 };
+      }
+
+      function drawTerrain() {
+        if (!drag) rotY += 0.003;
+        const w = hCanvas.width, h = hCanvas.height;
+        hCtx.clearRect(0, 0, w, h);
+
+        const pts = [];
+        for (let r = 0; r < 5; r++) {
+          pts[r] = [];
+          for (let c = 0; c < 5; c++) {
+            const key = `${depts[r]}->${depts[c]}`;
+            const d = matrixData[key];
+            const heightVal = d ? d.count * 14 : 0;
+            const px = (c - 2) * 44;
+            const pz = (r - 2) * 44;
+            const py = -heightVal;
+            pts[r][c] = { ...proj(px, py, pz, w, h), count: d ? d.count : 0 };
+          }
+        }
+
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const p = pts[r][c];
+            if (c < 4) {
+              const pr = pts[r][c + 1];
+              hCtx.beginPath(); hCtx.moveTo(p.sx, p.sy); hCtx.lineTo(pr.sx, pr.sy);
+              hCtx.strokeStyle = (p.count >= 4 || pr.count >= 4) ? "rgba(255, 51, 102, 0.7)" : "rgba(0, 255, 204, 0.35)";
+              hCtx.lineWidth = 1.5; hCtx.stroke();
+            }
+            if (r < 4) {
+              const pd = pts[r + 1][c];
+              hCtx.beginPath(); hCtx.moveTo(p.sx, p.sy); hCtx.lineTo(pd.sx, pd.sy);
+              hCtx.strokeStyle = (p.count >= 4 || pd.count >= 4) ? "rgba(255, 184, 0, 0.65)" : "rgba(0, 255, 204, 0.35)";
+              hCtx.lineWidth = 1.5; hCtx.stroke();
+            }
+            hCtx.fillStyle = p.count >= 4 ? "#FF3366" : p.count >= 3 ? "#FFB800" : "#00FFCC";
+            hCtx.beginPath(); hCtx.arc(p.sx, p.sy, p.count >= 4 ? 4 : 2.5, 0, Math.PI * 2); hCtx.fill();
+          }
+        }
+        requestAnimationFrame(drawTerrain);
+      }
+      drawTerrain();
+    })();
+  </script>
+
+
+</body></html>

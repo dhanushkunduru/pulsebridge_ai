@@ -1,0 +1,1179 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseBridge AI — Spatial Handoff &amp; Blocker Router</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#05080C',
+        'neon-lime': '#93FF33',
+        'bioluminescent-cyan': '#00FFCC',
+        'neon-coral': '#FF3366',
+        'amber-gold': '#FFB800',
+        'primary': '#93FF33',
+        'on-primary': '#0C2000',
+        'primary-container': '#193800',
+        'on-primary-container': '#D0FFA6',
+        'secondary': '#00FFCC',
+        'on-secondary': '#002118',
+        'secondary-container': '#00382B',
+        'on-secondary-container': '#BAFFE5',
+        'tertiary': '#FF3366',
+        'on-tertiary': '#05080C',
+        'warning': '#FFB800',
+        'on-warning': '#271900',
+        'warning-container': '#412D00',
+        'on-warning-container': '#FFDEA8',
+        'error': '#FF3366',
+        'on-error': '#05080C',
+        'error-container': '#400011',
+        'on-error-container': '#FFD9DC',
+        'surface': '#05080C',
+        'on-surface': '#EEF1F7',
+        'surface-container-low': '#0B1017',
+        'surface-container': '#111722',
+        'surface-container-high': '#18202E',
+        'on-surface-variant': '#A8ABB1',
+        'outline': '#43474C',
+        'outline-variant': '#2D3136',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Geist Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'tilt-follow': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'tilt-follow': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'tilt-follow': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Spatial Glassmorphism & Cyber-Brutalist Luxury */
+    body {
+      background-color: #05080C;
+      color: #EEF1F7;
+      overflow-x: hidden;
+    }
+
+    .spatial-glass {
+      background: rgba(11, 16, 23, 0.62);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .spatial-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(147, 255, 51, 0.42), rgba(0, 255, 204, 0.22) 45%, rgba(255, 255, 255, 0.08) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .spatial-glass-active {
+      background: rgba(17, 23, 34, 0.78);
+      box-shadow: 0 0 36px rgba(147, 255, 51, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .spatial-glass-active::before {
+      background: linear-gradient(135deg, rgba(147, 255, 51, 0.85), rgba(0, 255, 204, 0.6) 60%, rgba(147, 255, 51, 0.25));
+    }
+
+    .glass-spotlight {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-spotlight::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(147, 255, 51, 0.12), rgba(0, 255, 204, 0.05) 45%, transparent 70%);
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-spotlight:hover::after {
+      opacity: 1;
+    }
+
+    .neon-cta-glass {
+      background: linear-gradient(135deg, rgba(147, 255, 51, 0.92), rgba(0, 255, 204, 0.88));
+      box-shadow: 0 0 24px rgba(147, 255, 51, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .neon-cta-glass:hover {
+      box-shadow: 0 0 34px rgba(147, 255, 51, 0.52), 0 0 16px rgba(0, 255, 204, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0.4; }
+    }
+
+    @keyframes sparkle-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .logo-pulse {
+      animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .sparkle-hover:hover .sparkle-icon {
+      animation: sparkle-spin 0.9s ease-in-out;
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Custom subtle scrollbar */
+    .spatial-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .spatial-scroll::-webkit-scrollbar-track {
+      background: rgba(5, 8, 12, 0.4);
+      border-radius: 9999px;
+    }
+    .spatial-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 204, 0.28);
+      border-radius: 9999px;
+    }
+    .spatial-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(147, 255, 51, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] relative selection:bg-primary selection:text-on-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Kinetic 3D Spatial Glass Background Canvas -->
+  <canvas id="spatial-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <!-- Main Spatial Viewport Shell -->
+  <div class="relative z-10 min-h-[1024px] max-w-[1520px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Floating Glass Navigation Bar -->
+    <header class="spatial-glass rounded-xl px-gutter-md lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md sticky top-gutter-md z-30">
+      <!-- Pulsing Brand Logo -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="relative w-9 h-9 rounded-md bg-surface-container-high border border-primary/50 flex items-center justify-center">
+          <span class="absolute inset-0 rounded-md border border-primary/60 logo-pulse" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">hub</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tracking-tight">PulseBridge AI</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase">Spatial Blocker Router</span>
+        </div>
+      </div>
+
+      <!-- Active Tab Pills -->
+      <nav aria-label="Primary sections" class="flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low/90 border border-outline-variant overflow-x-auto max-w-full">
+        <button type="button" data-nav-tab="dashboard" aria-pressed="true" class="nav-pill px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Dashboard</span>
+        </button>
+        <button type="button" data-nav-tab="feed" aria-pressed="false" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Handoff Feed</span>
+        </button>
+        <button type="button" data-nav-tab="matrix" aria-pressed="false" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Blocker Matrix</span>
+        </button>
+        <button type="button" data-nav-tab="analytics" aria-pressed="false" class="nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Analytics</span>
+        </button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-load-demo" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="sparkle-hover inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container-high/80 border border-secondary/40 text-secondary transition-colors duration-state-change hover:bg-secondary/10 hover:border-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] sparkle-icon" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Load Demo Data</span>
+        </button>
+
+        <button id="btn-new-handoff" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="neon-cta-glass inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md text-on-primary transition-transform duration-state-change hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">+ New Handoff</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 Holographic KPI Glass Cards -->
+    <section aria-label="Key performance metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+      <!-- KPI 1 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="spatial-glass glass-spotlight rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full transition-transform duration-state-change hover:-translate-y-0.5">
+        <header class="flex items-center justify-between gap-gutter-sm relative z-10">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Open Handoffs</h2>
+          <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">route</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm relative z-10">
+          <p id="kpi-open-handoffs" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">18</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">+3 ACTIVE</span>
+        </div>
+      </article>
+
+      <!-- KPI 2 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="spatial-glass glass-spotlight rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full transition-transform duration-state-change hover:-translate-y-0.5">
+        <header class="flex items-center justify-between gap-gutter-sm relative z-10">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Active Blockers</h2>
+          <span class="material-symbols-outlined text-warning text-[20px]" aria-hidden="true">warning</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm relative z-10">
+          <p id="kpi-active-blockers" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">4</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning">2 PENDING INFO</span>
+        </div>
+      </article>
+
+      <!-- KPI 3 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="spatial-glass glass-spotlight rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full transition-transform duration-state-change hover:-translate-y-0.5">
+        <header class="flex items-center justify-between gap-gutter-sm relative z-10">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Critical Escalations</h2>
+          <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true">emergency_heat</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm relative z-10">
+          <p id="kpi-critical-escalations" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">3</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-error">SLA &lt; 2H</span>
+        </div>
+      </article>
+
+      <!-- KPI 4 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="spatial-glass glass-spotlight rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full transition-transform duration-state-change hover:-translate-y-0.5">
+        <header class="flex items-center justify-between gap-gutter-sm relative z-10">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Estimated Hours Saved</h2>
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">bolt</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm relative z-10">
+          <p id="kpi-hours-saved" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">142.5 hrs</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">AI ROUTED</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Prominent 3D Interactive Preview Module (Sketchfab / Spline 3D Style) -->
+    <section aria-label="3D Spatial Workflow Topology" class="spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">deployed_code</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">3D Spatial Node Router</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary/40">DRAG TO ORBIT</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span id="topology-active-route" data-design-text-token="label-md" class="font-label text-label-md text-primary">ROUTE: SALES -&gt; ENG -&gt; OPS</span>
+          <button id="btn-reset-orbit" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">3d_rotation</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Reset View</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative w-full h-56 lg:h-64 rounded-lg bg-surface-container-low/80 border border-outline-variant overflow-hidden cursor-grab active:cursor-grabbing">
+        <canvas id="spatial-nodes-canvas" class="w-full h-full block"></canvas>
+        <!-- Spatial HUD overlay -->
+        <div class="absolute bottom-gutter-sm left-gutter-sm right-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm pointer-events-none">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-md bg-surface/80 border border-outline-variant text-on-surface-variant">SALES</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-md bg-surface/80 border border-outline-variant text-on-surface-variant">ENG</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-md bg-surface/80 border border-outline-variant text-on-surface-variant">OPS</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-md bg-surface/80 border border-outline-variant text-on-surface-variant">FINANCE</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-md bg-surface/80 border border-outline-variant text-on-surface-variant">HR</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">LIVE KINETIC MESH · 60 FPS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Layout: Interactive Two-Pane Glass View (40% Left Feed / 60% Right Inspector) -->
+    <main class="grid grid-cols-1 lg:grid-cols-10 gap-gutter-lg items-start">
+
+      <!-- Left Feed (40% = 4 of 10 cols) -->
+      <section aria-label="Handoff Feed" class="lg:col-span-4 spatial-glass rounded-xl p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Active Handoff Feed</h2>
+          <span id="feed-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/40">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">4 PRIORITY</span>
+          </span>
+        </div>
+
+        <div id="handoff-feed-list" class="flex flex-col gap-gutter-md max-h-[640px] overflow-y-auto spatial-scroll pr-gutter-xs">
+          <!-- Populated dynamically & synchronized with Right Inspector -->
+        </div>
+      </section>
+
+      <!-- Right Inspector (60% = 6 of 10 cols) -->
+      <section aria-label="AI Synthesis Inspector" class="lg:col-span-6 spatial-glass rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Inspector Header -->
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span id="inspector-id" data-design-text-token="label-md" class="font-label text-label-md text-secondary">PB-4092</span>
+              <span id="inspector-urgency" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container border border-error/50">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">CRITICAL</span>
+              </span>
+              <span id="inspector-sla" data-design-text-token="label-md" class="font-label text-label-md text-warning tabular-nums">SLA 01:42:18</span>
+            </div>
+            <h2 id="inspector-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">Helios Global Enterprise SOC-2 Rollout</h2>
+            <p id="inspector-flow" data-design-text-token="label-md" class="font-label text-label-md text-primary">SALES -&gt; ENGINEERING -&gt; OPERATIONS</p>
+          </div>
+
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">ROUTING CONFIDENCE</span>
+            <span id="inspector-confidence" data-design-text-token="title-md" class="font-headline text-title-md text-secondary tabular-nums">98.4%</span>
+          </div>
+        </div>
+
+        <!-- AI Executive Summary -->
+        <div class="p-gutter-md rounded-lg bg-surface-container-low/80 border border-secondary/30 flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-secondary text-[18px]" aria-hidden="true">psychology</span>
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">AI Executive Summary</h3>
+          </div>
+          <p id="inspector-summary" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+            Enterprise MSA signed ($420K ARR) with a 48-hour dedicated VPC provisioning SLA. Engineering needs final region CIDR blocks from Sales before Operations can trigger automated Terraform clusters.
+          </p>
+        </div>
+
+        <!-- Detected Blockers & Missing Information -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Detected Blockers &amp; Missing Information</h3>
+            <span id="inspector-blocker-count" data-design-text-token="label-sm" class="font-label text-label-sm text-warning">2 DETECTED</span>
+          </div>
+          <div id="inspector-blockers" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Routed Department Checklists -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Routed Department Checklists</h3>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">COMPLETION</span>
+              <span id="checklist-meter-label" data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">2 / 4 (50%)</span>
+            </div>
+          </div>
+
+          <!-- Progress Meter Bar -->
+          <div class="w-full h-2 rounded-full bg-surface-container-low border border-outline-variant overflow-hidden">
+            <div id="checklist-meter-bar" class="h-full rounded-full bg-primary transition-all duration-surface-enter" style="width: 50%"></div>
+          </div>
+
+          <!-- Department Tabbed Toggles -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+            <div role="tablist" aria-label="Routed department checklists" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low border border-outline-variant self-start">
+              <button type="button" role="tab" data-dept-tab="Engineering" aria-selected="true" class="dept-tab px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg">Engineering</span>
+              </button>
+              <button type="button" role="tab" data-dept-tab="Operations" aria-selected="false" class="dept-tab px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg">Operations</span>
+              </button>
+              <button type="button" role="tab" data-dept-tab="Finance" aria-selected="false" class="dept-tab px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg">Finance</span>
+              </button>
+              <button type="button" role="tab" data-dept-tab="HR" aria-selected="false" class="dept-tab px-gutter-md py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg">HR</span>
+              </button>
+            </div>
+
+            <!-- Interactive Checklist Items -->
+            <div id="checklist-items-container" role="tabpanel" class="flex flex-col gap-gutter-sm">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <footer class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="btn-reanalyze" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container-high border border-secondary/40 text-secondary transition-colors duration-state-change hover:bg-secondary/10 hover:border-secondary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Re-Analyze with AI</span>
+            </button>
+
+            <button id="btn-escalate" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-error-container border border-error/50 text-on-error-container transition-colors duration-state-change hover:border-error">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">Escalate Blocker</span>
+            </button>
+          </div>
+
+          <button id="btn-dispatch" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="neon-cta-glass inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md text-on-primary transition-transform duration-state-change hover:scale-[1.02] active:scale-[0.98]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg">Dispatch Tasks</span>
+          </button>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="spatial-toast" hidden class="fixed bottom-gutter-lg right-gutter-lg z-50 spatial-glass rounded-lg px-gutter-md py-gutter-sm flex items-center gap-gutter-sm border border-primary/60">
+    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="spatial-toast-text" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Action dispatched</span>
+  </div>
+
+  <!-- New Handoff Modal -->
+  <div id="new-handoff-modal" hidden class="fixed inset-0 z-50 bg-surface/80 backdrop-blur-md flex items-center justify-center p-gutter-md">
+    <div class="spatial-glass rounded-xl w-full max-w-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Create Spatial Handoff</h2>
+        <button id="btn-close-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:border-secondary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="new-handoff-form" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">HANDOFF TITLE</span>
+          <input id="input-handoff-title" type="text" required placeholder="e.g. Veloce AI Tier-1 Migration" class="rounded-md bg-surface-container-low border border-outline-variant text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-0">
+        </label>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">SOURCE DEPT</span>
+            <select id="input-source-dept" class="rounded-md bg-surface-container-low border border-outline-variant text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-0">
+              <option value="SALES">Sales</option>
+              <option value="ENGINEERING">Engineering</option>
+              <option value="OPERATIONS">Operations</option>
+              <option value="FINANCE">Finance</option>
+              <option value="HR">HR</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">URGENCY</span>
+            <select id="input-urgency" class="rounded-md bg-surface-container-low border border-outline-variant text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-0">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+          <button id="btn-cancel-modal" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg">Cancel</span>
+          </button>
+          <button type="submit" class="neon-cta-glass px-gutter-lg py-gutter-sm rounded-md text-on-primary">
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg">Route Handoff</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // --- 1. Domain Data & State ---
+      const initialHandoffs = [
+        {
+          id: "PB-4092",
+          title: "Helios Global Enterprise SOC-2 Rollout",
+          flow: "SALES -> ENGINEERING -> OPERATIONS",
+          routeNodes: ["SALES", "ENG", "OPS"],
+          urgency: "CRITICAL",
+          slaSeconds: 6138,
+          confidence: "98.4%",
+          summary: "Enterprise MSA signed ($420K ARR) with a 48-hour dedicated VPC provisioning SLA. Engineering needs final region CIDR blocks from Sales before Operations can trigger automated Terraform clusters.",
+          blockers: [
+            { type: "error", title: "Missing EU-Central CIDR Block", detail: "Sales Solutions Engineer has not attached the client IP allowlist." },
+            { type: "warning", title: "DPA Signature Pending", detail: "Legal countersignature required before production data ingestion." }
+          ],
+          checklists: {
+            Engineering: [
+              { id: "e1", text: "Provision isolated Kubernetes namespace & KMS keys", done: true },
+              { id: "e2", text: "Configure SAML 2.0 Okta SSO metadata", done: true },
+              { id: "e3", text: "Validate EU-Central VPC peering CIDR range", done: false },
+              { id: "e4", text: "Run automated penetration smoke suite", done: false }
+            ],
+            Operations: [
+              { id: "o1", text: "Assign dedicated TAM & Slack Connect bridge", done: true },
+              { id: "o2", text: "Schedule 48-hour hypercare on-call rotation", done: false }
+            ],
+            Finance: [
+              { id: "f1", text: "Verify Net-30 enterprise PO #88412", done: true },
+              { id: "f2", text: "Activate usage-based overage metering SKU", done: false }
+            ],
+            HR: [
+              { id: "h1", text: "Confirm background clearance for EU pod lead", done: true }
+            ]
+          }
+        },
+        {
+          id: "PB-4089",
+          title: "Kinetix Bio Multi-Region Billing Cutover",
+          flow: "FINANCE -> ENGINEERING -> OPERATIONS",
+          routeNodes: ["FINANCE", "ENG", "OPS"],
+          urgency: "CRITICAL",
+          slaSeconds: 4320,
+          confidence: "96.1%",
+          summary: "Annual contract upgrade requires migrating 14 legacy Stripe subscriptions to consolidated enterprise invoicing before quarter close.",
+          blockers: [
+            { type: "error", title: "Tax ID Mismatch (DE-VAT)", detail: "Finance ERP record differs from signed order form entity." },
+            { type: "warning", title: "Webhook Retry Spike", detail: "Staging billing webhook latency exceeds 400ms threshold." }
+          ],
+          checklists: {
+            Engineering: [
+              { id: "e1", text: "Deploy idempotent invoice-sync worker v2.4", done: true },
+              { id: "e2", text: "Backfill historical seat-count ledger", done: false }
+            ],
+            Operations: [
+              { id: "o1", text: "Notify customer procurement of new remittance IBAN", done: false }
+            ],
+            Finance: [
+              { id: "f1", text: "Reconcile DE-VAT entity registration", done: false },
+              { id: "f2", text: "Freeze legacy auto-charge cron job", done: true }
+            ],
+            HR: [
+              { id: "h1", text: "No HR dependencies detected", done: true }
+            ]
+          }
+        },
+        {
+          id: "PB-4085",
+          title: "Q4 Staff Security Engineer Onboarding Pod",
+          flow: "HR -> OPERATIONS -> ENGINEERING",
+          routeNodes: ["HR", "OPS", "ENG"],
+          urgency: "HIGH",
+          slaSeconds: 11880,
+          confidence: "99.0%",
+          summary: "Three principal security hires starting Monday. Hardware YubiKeys shipped, pending AWS IAM role templates and Okta group bindings.",
+          blockers: [
+            { type: "warning", title: "MacBook Pro M4 Tracking Delayed", detail: "Carrier scan stalled in Memphis hub; backup loaner flagged." }
+          ],
+          checklists: {
+            Engineering: [
+              { id: "e1", text: "Pre-stage GitHub Enterprise & Terraform read roles", done: true },
+              { id: "e2", text: "Approve production bastion SSH key", done: false }
+            ],
+            Operations: [
+              { id: "o1", text: "Dispatch backup M4 Pro from SF depot", done: true }
+            ],
+            Finance: [
+              { id: "f1", text: "Allocate Q4 equipment capex center #402", done: true }
+            ],
+            HR: [
+              { id: "h1", text: "Verify I-9 & NDA execution", done: true },
+              { id: "h2", text: "Enroll cohort in Monday security orientation", done: true }
+            ]
+          }
+        },
+        {
+          id: "PB-4078",
+          title: "Northstar Retail Peak Traffic Autoscaler",
+          flow: "SALES -> OPERATIONS -> FINANCE",
+          routeNodes: ["SALES", "OPS", "FINANCE"],
+          urgency: "HIGH",
+          slaSeconds: 18450,
+          confidence: "94.7%",
+          summary: "Client projecting 6x holiday checkout volume. Requires pre-warmed GPU inference nodes and temporary cloud spend cap approval.",
+          blockers: [
+            { type: "warning", title: "AWS Quota Increase Pending", detail: "Awaiting confirmation on p4d.24xlarge regional limit." }
+          ],
+          checklists: {
+            Engineering: [
+              { id: "e1", text: "Benchmark autoscaler warm-pool latency", done: true }
+            ],
+            Operations: [
+              { id: "o1", text: "Enable 24/7 PagerDuty holiday escalation policy", done: true },
+              { id: "o2", text: "Confirm CDN edge cache purge playbook", done: false }
+            ],
+            Finance: [
+              { id: "f1", text: "Approve $38K temporary compute burst budget", done: false }
+            ],
+            HR: [
+              { id: "h1", text: "Approve holiday overtime stipend roster", done: true }
+            ]
+          }
+        }
+      ];
+
+      let handoffs = JSON.parse(JSON.stringify(initialHandoffs));
+      let selectedId = handoffs[0].id;
+      let activeDept = "Engineering";
+
+      function showToast(msg) {
+        const toast = document.getElementById("spatial-toast");
+        const text = document.getElementById("spatial-toast-text");
+        text.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { toast.hidden = true; }, 2800);
+      }
+
+      function formatSLA(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        return `SLA ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function getProgress(item) {
+        let total = 0, done = 0;
+        Object.values(item.checklists).forEach(list => {
+          list.forEach(t => { total++; if (t.done) done++; });
+        });
+        return total ? Math.round((done / total) * 100) : 0;
+      }
+
+      // --- 2. Render Left Feed ---
+      function renderFeed() {
+        const container = document.getElementById("handoff-feed-list");
+        container.innerHTML = "";
+        handoffs.forEach(item => {
+          const isSelected = item.id === selectedId;
+          const pct = getProgress(item);
+          const isCritical = item.urgency === "CRITICAL";
+
+          const card = document.createElement("div");
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("data-component-id", "card-interactive-2");
+          card.setAttribute("data-component-type", "card");
+          card.setAttribute("data-component-variant", "interactive");
+          card.className = `tilt-card glass-spotlight p-gutter-md rounded-lg border transition-all duration-tilt-follow ease-tilt-follow cursor-pointer flex flex-col gap-gutter-sm ${
+            isSelected
+              ? "spatial-glass spatial-glass-active border-primary/70"
+              : "bg-surface-container-low/75 border-outline-variant hover:border-secondary/60"
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-gutter-sm relative z-10">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">${item.id}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full border ${
+                isCritical
+                  ? "bg-error-container text-on-error-container border-error/50"
+                  : "bg-warning-container text-on-warning-container border-warning/50"
+              }">${item.urgency}</span>
+            </div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface relative z-10">${item.title}</h3>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-primary relative z-10">${item.flow}</p>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs relative z-10">
+              <span data-sla-id="${item.id}" data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums">${formatSLA(item.slaSeconds)}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface border border-outline-variant overflow-hidden relative z-10">
+              <div class="h-full rounded-full ${isSelected ? "bg-primary" : "bg-secondary"} transition-all duration-surface-enter" style="width: ${pct}%"></div>
+            </div>
+          `;
+
+          // 3D Tilt & Spotlight tracking
+          card.addEventListener("mousemove", (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty("--mx", `${x}px`);
+            card.style.setProperty("--my", `${y}px`);
+            const rx = ((y / rect.height) - 0.5) * -7;
+            const ry = ((x / rect.width) - 0.5) * 7;
+            card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(4px)`;
+          });
+          card.addEventListener("mouseleave", () => {
+            card.style.transform = "perspective(700px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+          });
+
+          const selectCard = () => {
+            selectedId = item.id;
+            renderFeed();
+            renderInspector();
+          };
+          card.addEventListener("click", selectCard);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(); }
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      // --- 3. Render Right Inspector ---
+      function renderInspector() {
+        const item = handoffs.find(h => h.id === selectedId) || handoffs[0];
+        if (!item) return;
+
+        document.getElementById("inspector-id").textContent = item.id;
+        document.getElementById("inspector-title").textContent = item.title;
+        document.getElementById("inspector-flow").textContent = item.flow;
+        document.getElementById("inspector-sla").textContent = formatSLA(item.slaSeconds);
+        document.getElementById("inspector-confidence").textContent = item.confidence;
+        document.getElementById("inspector-summary").textContent = item.summary;
+        document.getElementById("topology-active-route").textContent = `ROUTE: ${item.flow}`;
+
+        const urgBadge = document.getElementById("inspector-urgency");
+        const isCritical = item.urgency === "CRITICAL";
+        urgBadge.className = `inline-flex items-center px-gutter-sm py-gutter-xs rounded-full border ${
+          isCritical
+            ? "bg-error-container text-on-error-container border-error/50"
+            : "bg-warning-container text-on-warning-container border-warning/50"
+        }`;
+        urgBadge.querySelector("span").textContent = item.urgency;
+
+        // Blockers
+        const blockersEl = document.getElementById("inspector-blockers");
+        document.getElementById("inspector-blocker-count").textContent = `${item.blockers.length} DETECTED`;
+        blockersEl.innerHTML = "";
+        item.blockers.forEach(b => {
+          const isErr = b.type === "error";
+          const cap = document.createElement("div");
+          cap.className = `p-gutter-md rounded-lg border flex items-start gap-gutter-sm ${
+            isErr
+              ? "bg-error-container/70 border-error/50 text-on-error-container"
+              : "bg-warning-container/70 border-warning/50 text-on-warning-container"
+          }`;
+          cap.innerHTML = `
+            <span class="material-symbols-outlined text-[18px] mt-0.5 ${isErr ? "text-error" : "text-warning"}" aria-hidden="true">${isErr ? "error" : "warning"}</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg">${b.title}</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm opacity-90">${b.detail}</span>
+            </div>
+          `;
+          blockersEl.appendChild(cap);
+        });
+
+        // Department Tabs & Checklist
+        document.querySelectorAll(".dept-tab").forEach(btn => {
+          const isAct = btn.getAttribute("data-dept-tab") === activeDept;
+          btn.setAttribute("aria-selected", String(isAct));
+          btn.className = `dept-tab px-gutter-md py-gutter-xs rounded-full transition-colors duration-state-change ${
+            isAct ? "bg-primary text-on-primary" : "text-on-surface-variant hover:text-on-surface"
+          }`;
+        });
+
+        const tasks = item.checklists[activeDept] || [];
+        const doneCount = tasks.filter(t => t.done).length;
+        const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+        document.getElementById("checklist-meter-label").textContent = `${doneCount} / ${tasks.length} (${pct}%)`;
+        document.getElementById("checklist-meter-bar").style.width = `${pct}%`;
+
+        const listEl = document.getElementById("checklist-items-container");
+        listEl.innerHTML = "";
+        tasks.forEach(task => {
+          const row = document.createElement("label");
+          row.className = `p-gutter-md rounded-lg border flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change ${
+            task.done
+              ? "bg-primary-container/30 border-primary/40"
+              : "bg-surface-container-low/75 border-outline-variant hover:border-secondary/60"
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-gutter-sm">
+              <input type="checkbox" ${task.done ? "checked" : ""} class="w-4 h-4 rounded-sm bg-surface border-outline text-primary focus:ring-primary focus:ring-offset-0">
+              <span data-design-text-token="body-md" class="font-body text-body-md ${task.done ? "text-on-surface line-through opacity-75" : "text-on-surface"}">${task.text}</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm ${task.done ? "text-primary" : "text-on-surface-variant"}">${task.done ? "DONE" : "OPEN"}</span>
+          `;
+
+          row.querySelector("input").addEventListener("change", () => {
+            task.done = !task.done;
+            renderInspector();
+            renderFeed();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      // --- 4. Wire Interactive Controls ---
+      document.querySelectorAll(".dept-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeDept = btn.getAttribute("data-dept-tab");
+          renderInspector();
+        });
+      });
+
+      document.querySelectorAll(".nav-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".nav-pill").forEach(p => {
+            p.setAttribute("aria-pressed", "false");
+            p.className = "nav-pill px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change whitespace-nowrap";
+          });
+          pill.setAttribute("aria-pressed", "true");
+          pill.className = "nav-pill px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change whitespace-nowrap";
+          showToast(`Switched view: ${pill.textContent.trim()}`);
+        });
+      });
+
+      document.getElementById("btn-reanalyze").addEventListener("click", () => {
+        const item = handoffs.find(h => h.id === selectedId);
+        if (item) {
+          item.confidence = "99.3%";
+          renderInspector();
+          showToast(`AI re-synthesized ${item.id} (99.3% confidence)`);
+        }
+      });
+
+      document.getElementById("btn-escalate").addEventListener("click", () => {
+        const item = handoffs.find(h => h.id === selectedId);
+        if (item) {
+          item.urgency = "CRITICAL";
+          renderFeed();
+          renderInspector();
+          showToast(`Blocker escalated to VP Ops for ${item.id}`);
+        }
+      });
+
+      document.getElementById("btn-dispatch").addEventListener("click", () => {
+        const item = handoffs.find(h => h.id === selectedId);
+        if (item) {
+          showToast(`Dispatched ${activeDept} checklist for ${item.id}`);
+        }
+      });
+
+      document.getElementById("btn-load-demo").addEventListener("click", () => {
+        handoffs = JSON.parse(JSON.stringify(initialHandoffs));
+        selectedId = handoffs[0].id;
+        renderFeed();
+        renderInspector();
+        showToast("Demo telemetry reloaded");
+      });
+
+      // Modal wiring
+      const modal = document.getElementById("new-handoff-modal");
+      const closeModal = () => { modal.hidden = true; };
+      document.getElementById("btn-new-handoff").addEventListener("click", () => { modal.hidden = false; });
+      document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+      document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
+      document.getElementById("new-handoff-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("input-handoff-title").value.trim();
+        const src = document.getElementById("input-source-dept").value;
+        const urg = document.getElementById("input-urgency").value;
+        const newId = `PB-${4100 + handoffs.length}`;
+        const created = {
+          id: newId,
+          title,
+          flow: `${src} -> ENGINEERING -> OPERATIONS`,
+          routeNodes: [src === "ENGINEERING" ? "ENG" : src === "OPERATIONS" ? "OPS" : src, "ENG", "OPS"],
+          urgency: urg,
+          slaSeconds: 7200,
+          confidence: "97.8%",
+          summary: `Newly routed ${src} handoff. AI synthesized cross-department dependencies and assigned initial SLA timers.`,
+          blockers: [
+            { type: "warning", title: "Initial Scope Verification", detail: "Confirm target production environment and owner." }
+          ],
+          checklists: {
+            Engineering: [{ id: "ne1", text: "Review architecture & provisioning specs", done: false }],
+            Operations: [{ id: "no1", text: "Assign SLA tracking owner", done: false }],
+            Finance: [{ id: "nf1", text: "Confirm cost center allocation", done: false }],
+            HR: [{ id: "nh1", text: "No HR blockers detected", done: true }]
+          }
+        };
+        handoffs.unshift(created);
+        selectedId = newId;
+        document.getElementById("kpi-open-handoffs").textContent = String(18 + (handoffs.length - 4));
+        renderFeed();
+        renderInspector();
+        closeModal();
+        e.target.reset();
+        showToast(`Created & routed ${newId}`);
+      });
+
+      // Live SLA countdown tick
+      setInterval(() => {
+        handoffs.forEach(item => {
+          if (item.slaSeconds > 0) item.slaSeconds--;
+          const el = document.querySelector(`[data-sla-id="${item.id}"]`);
+          if (el) el.textContent = formatSLA(item.slaSeconds);
+          if (item.id === selectedId) {
+            document.getElementById("inspector-sla").textContent = formatSLA(item.slaSeconds);
+          }
+        });
+      }, 1000);
+
+      // Spotlight tracking on KPI cards
+      document.querySelectorAll(".glass-spotlight").forEach(el => {
+        el.addEventListener("mousemove", (e) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+      });
+
+      renderFeed();
+      renderInspector();
+
+      // --- 5. Kinetic 3D Spatial Glass Background Engine ---
+      const bgCanvas = document.getElementById("spatial-bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      let mouseParallaxX = 0, mouseParallaxY = 0;
+
+      window.addEventListener("mousemove", (e) => {
+        mouseParallaxX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseParallaxY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      function resizeBg() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeBg);
+      resizeBg();
+
+      const spheres = [
+        { x: 0.14, y: 0.22, r: 120, color: "rgba(147, 255, 51, 0.16)", rim: "rgba(147, 255, 51, 0.45)", depth: 28 },
+        { x: 0.86, y: 0.28, r: 150, color: "rgba(0, 255, 204, 0.14)", rim: "rgba(0, 255, 204, 0.45)", depth: 36 },
+        { x: 0.78, y: 0.82, r: 110, color: "rgba(255, 51, 102, 0.13)", rim: "rgba(255, 51, 102, 0.38)", depth: 24 },
+        { x: 0.22, y: 0.78, r: 95,  color: "rgba(255, 184, 0, 0.12)",  rim: "rgba(255, 184, 0, 0.35)",  depth: 20 }
+      ];
+
+      let t = 0;
+      function drawBackground() {
+        t += 0.008;
+        const w = bgCanvas.width, h = bgCanvas.height;
+        bgCtx.clearRect(0, 0, w, h);
+
+        // Subtle cyber grid
+        bgCtx.strokeStyle = "rgba(0, 255, 204, 0.035)";
+        bgCtx.lineWidth = 1;
+        const step = 64;
+        const ox = (mouseParallaxX * -12) % step;
+        const oy = (mouseParallaxY * -12) % step;
+        for (let gx = ox; gx < w; gx += step) {
+          bgCtx.beginPath(); bgCtx.moveTo(gx, 0); bgCtx.lineTo(gx, h); bgCtx.stroke();
+        }
+        for (let gy = oy; gy < h; gy += step) {
+          bgCtx.beginPath(); bgCtx.moveTo(0, gy); bgCtx.lineTo(w, gy); bgCtx.stroke();
+        }
+
+        // Twisting iridescent glass ribbon
+        bgCtx.save();
+        for (let strand = 0; strand < 3; strand++) {
+          bgCtx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const p = i / 40;
+            const px = p * w;
+            const py = h * 0.42 + Math.sin(p * 4.5 + t + strand * 0.7) * 90 + mouseParallaxY * 22;
+            if (i === 0) bgCtx.moveTo(px, py);
+            else bgCtx.lineTo(px, py);
+          }
+          bgCtx.strokeStyle = strand === 0 ? "rgba(147, 255, 51, 0.16)" : strand === 1 ? "rgba(0, 255, 204, 0.14)" : "rgba(255, 51, 102, 0.10)";
+          bgCtx.lineWidth = 22 - strand * 6;
+          bgCtx.stroke();
+        }
+        bgCtx.restore();
+
+        // Floating translucent crystal torus rings & refracting spheres
+        spheres.forEach((s, idx) => {
+          const cx = s.x * w + mouseParallaxX * s.depth + Math.sin(t + idx) * 14;
+          const cy = s.y * h + mouseParallaxY * s.depth + Math.cos(t * 0.8 + idx) * 14;
+          const grad = bgCtx.createRadialGradient(cx - s.r * 0.3, cy - s.r * 0.3, s.r * 0.1, cx, cy, s.r);
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+          grad.addColorStop(0.45, s.color);
+          grad.addColorStop(1, "rgba(5, 8, 12, 0)");
+          bgCtx.fillStyle = grad;
+          bgCtx.beginPath();
+          bgCtx.arc(cx, cy, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+
+          // Torus ring
+          bgCtx.save();
+          bgCtx.translate(cx, cy);
+          bgCtx.rotate(t * 0.4 + idx);
+          bgCtx.scale(1, 0.38);
+          bgCtx.strokeStyle = s.rim;
+          bgCtx.lineWidth = 2.5;
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, s.r * 0.78, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.restore();
+        });
+
+        requestAnimationFrame(drawBackground);
+      }
+      drawBackground();
+
+      // --- 6. Prominent 3D Interactive Preview Module (Spline / Sketchfab Style) ---
+      const nodeCanvas = document.getElementById("spatial-nodes-canvas");
+      const nCtx = nodeCanvas.getContext("2d");
+      let rotY = 0.35, rotX = 0.22;
+      let isDragging = false, lastX = 0, lastY = 0;
+
+      const nodes3D = [
+        { key: "SALES",   label: "Sales",       x: -180, y: -35, z: 60,  color: "#93FF33" },
+        { key: "ENG",     label: "Engineering", x: 0,    y: -60, z: -80, color: "#00FFCC" },
+        { key: "OPS",     label: "Operations",  x: 180,  y: -25, z: 50,  color: "#93FF33" },
+        { key: "FINANCE", label: "Finance",     x: -95,  y: 65,  z: -40, color: "#FFB800" },
+        { key: "HR",      label: "HR",          x: 95,   y: 60,  z: 75,  color: "#FF3366" }
+      ];
+
+      const edges = [
+        ["SALES", "ENG"], ["ENG", "OPS"], ["SALES", "FINANCE"],
+        ["FINANCE", "OPS"], ["HR", "OPS"], ["HR", "ENG"], ["ENG", "FINANCE"]
+      ];
+
+      function resizeNodeCanvas() {
+        const rect = nodeCanvas.parentElement.getBoundingClientRect();
+        nodeCanvas.width = rect.width;
+        nodeCanvas.height = rect.height;
+      }
+      window.addEventListener("resize", resizeNodeCanvas);
+      resizeNodeCanvas();
+
+      nodeCanvas.addEventListener("mousedown", (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener("mouseup", () => { isDragging = false; });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        rotY += (e.clientX - lastX) * 0.008;
+        rotX += (e.clientY - lastY) * 0.006;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      document.getElementById("btn-reset-orbit").addEventListener("click", () => {
+        rotY = 0.35; rotX = 0.22;
+      });
+
+      function project3D(p, w, h) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.z * cosY + p.x * sinY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + p.y * sinX;
+        const fov = 520;
+        const scale = fov / (fov + z2 + 120);
+        return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale, scale, z: z2 };
+      }
+
+      let pulsePhase = 0;
+      function drawNodes3D() {
+        if (!isDragging) rotY += 0.0035;
+        pulsePhase = (pulsePhase + 0.015) % 1;
+        const w = nodeCanvas.width, h = nodeCanvas.height;
+        nCtx.clearRect(0, 0, w, h);
+
+        const activeItem = handoffs.find(hItem => hItem.id === selectedId) || handoffs[0];
+        const activeRoute = activeItem ? activeItem.routeNodes : [];
+
+        const projected = {};
+        nodes3D.forEach(n => { projected[n.key] = { ...n, ...project3D(n, w, h) }; });
+
+        // Draw edges
+        edges.forEach(([a, b]) => {
+          const pa = projected[a], pb = projected[b];
+          const isRouteEdge = activeRoute.includes(a) && activeRoute.includes(b);
+          nCtx.beginPath();
+          nCtx.moveTo(pa.sx, pa.sy);
+          nCtx.lineTo(pb.sx, pb.sy);
+          nCtx.strokeStyle = isRouteEdge ? "rgba(147, 255, 51, 0.72)" : "rgba(0, 255, 204, 0.18)";
+          nCtx.lineWidth = isRouteEdge ? 2.2 : 1;
+          nCtx.stroke();
+
+          if (isRouteEdge) {
+            const px = pa.sx + (pb.sx - pa.sx) * pulsePhase;
+            const py = pa.sy + (pb.sy - pa.sy) * pulsePhase;
+            nCtx.fillStyle = "#93FF33";
+            nCtx.beginPath();
+            nCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+            nCtx.fill();
+          }
+        });
+
+        // Sort by depth and draw 3D glass spheres
+        Object.values(projected).sort((a, b) => b.z - a.z).forEach(n => {
+          const isRouteNode = activeRoute.includes(n.key);
+          const radius = (isRouteNode ? 22 : 17) * n.scale;
+
+          // Outer glow
+          const glow = nCtx.createRadialGradient(n.sx, n.sy, radius * 0.2, n.sx, n.sy, radius * 2.1);
+          glow.addColorStop(0, isRouteNode ? "rgba(147, 255, 51, 0.35)" : "rgba(0, 255, 204, 0.15)");
+          glow.addColorStop(1, "rgba(5, 8, 12, 0)");
+          nCtx.fillStyle = glow;
+          nCtx.beginPath();
+          nCtx.arc(n.sx, n.sy, radius * 2.1, 0, Math.PI * 2);
+          nCtx.fill();
+
+          // Glass orb
+          nCtx.fillStyle = "rgba(17, 23, 34, 0.85)";
+          nCtx.strokeStyle = isRouteNode ? "#93FF33" : n.color;
+          nCtx.lineWidth = isRouteNode ? 2.2 : 1.4;
+          nCtx.beginPath();
+          nCtx.arc(n.sx, n.sy, radius, 0, Math.PI * 2);
+          nCtx.fill();
+          nCtx.stroke();
+
+          // Label
+          nCtx.fillStyle = "#EEF1F7";
+          nCtx.font = `600 ${Math.max(10, Math.round(12 * n.scale))}px "Geist Mono", monospace`;
+          nCtx.textAlign = "center";
+          nCtx.fillText(n.label.toUpperCase(), n.sx, n.sy + radius + 16);
+        });
+
+        requestAnimationFrame(drawNodes3D);
+      }
+      drawNodes3D();
+    })();
+  </script>
+
+
+</body></html>

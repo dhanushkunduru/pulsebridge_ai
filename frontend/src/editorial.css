@@ -107,6 +107,11 @@
 .editorial-app .modal label { font-weight:700; }
 .editorial-app footer { font-size:8px; }
 .editorial-app .view-shell { transform-style:preserve-3d; }
+.editorial-app .spatial-webgl,.editorial-app .spatial-fallback { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:0; }
+.editorial-app .spatial-webgl { display:block; opacity:.66; }
+.editorial-app .spatial-webgl-hidden { display:none; }
+.editorial-app .spatial-fallback { opacity:0; background-image:radial-gradient(ellipse at 72% 48%,color-mix(in srgb,var(--signal-red) 9%,transparent),transparent 45%),linear-gradient(90deg,transparent 49.9%,color-mix(in srgb,var(--line-strong) 18%,transparent) 50%,transparent 50.1%); background-size:auto,64px 64px; }
+.editorial-app .spatial-fallback.is-visible { opacity:1; }
 .editorial-app .title-copy,.editorial-app .stage-copy { transform:translate3d(var(--pointer-depth-x,0px),calc(var(--pointer-depth-y,0px) + var(--scroll-depth,0px)),0); }
 .editorial-app .cursor-aura { background:radial-gradient(circle,rgba(225,29,42,.105) 0,rgba(225,29,42,.04) 30%,transparent 70%); }
 .editorial-app .cursor-ring { position:fixed; top:0; left:0; z-index:0; display:block; translate:-50% -50%; border:1px solid var(--signal-red); border-radius:50%; pointer-events:none; opacity:.55; }

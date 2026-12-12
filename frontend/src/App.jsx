@@ -51,7 +51,7 @@ export default function App() {
   const selectForMatrix=async(id,escalate=false)=>{if(escalate)await patch(id,{escalated:true,status:'BLOCKED'});setSelectedId(id);setView('dashboard')};
 
   return <div className="app-shell editorial-app" data-theme={theme}>
-    <SpatialCanvas3D/>
+    <SpatialCanvas3D theme={theme}/>
     <main className="viewport">
       <TopNav view={view} setView={setView} onSeed={loadDemo} onNew={()=>setModal(true)} loading={busy} theme={theme} onToggleTheme={()=>setTheme(current=>current==='dark'?'light':'dark')}/>
       {error&&<motion.div className="error-banner" initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}}><AlertCircle size={16}/><span>{error}</span><button onClick={refresh}>Retry</button></motion.div>}
